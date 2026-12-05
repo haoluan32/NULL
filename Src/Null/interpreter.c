@@ -1,0 +1,72 @@
+#include <Arduino.h>
+#include <stdint.h>
+#include <stdbool.h>
+
+#include "Null/interpreter.h"
+#include "Null/Null_Command.h"
+
+uint8_t Program[256]; // 存放程序的内存空间(只读)
+uint8_t Heap[64];     // 堆内存内存空间
+uint8_t Stack[64];    // 栈内存内存空间
+uint8_t ArgReg[16];   // 参数寄存器内存空间(操作模式与栈内存一致,仅指令名称不同)
+uint8_t FlagReg[8];   // 标志位寄存器内存空间(操作模式与堆内存一致,仅指令名称不同,只读)
+
+const uint8_t *Eptr = &Program[0]; // 入口点程序地址
+uint8_t *Pptr = &Program[0];       // 指向指令的地址
+
+const uint8_t *StackEptr = &Stack[0]; // 栈入口点地址
+uint8_t *StackPptr = &Stack[0];       // 指向当前栈的地址
+
+const uint8_t *ArgEptr = &ArgReg[0]; // 参数寄存器入口点地址
+uint8_t *ArgPptr = &ArgReg[0];       // 指向当前参数寄存器的地址
+
+void Nullvm_Init()
+{
+    for (int i = 0; i < 256; i++)
+    {
+        Program[i] = 0x00; // 初始化程序内存空间为0
+    }
+
+    for (int i = 0; i < 8; i++)
+    {
+        FlagReg[i] = 0x00; // 初始化标志位寄存器内存空间为0
+    }
+}
+
+void execute()
+{
+    if (FlagReg[0] == 0x00)
+    {
+        // 如果标志位寄存器的第一个标志位为0，表示程序已经结束，直接返回
+        return;
+    }
+
+    switch (*Pptr)
+    {
+
+    case Null_NULL:
+        // This is a null command, do nothing
+        break;
+
+    case Null_PUSH:
+        PUSH();
+        break;
+
+    case Null_END:
+        END();
+        break;
+    }
+    Pptr++;
+}
+
+void PUSH()
+{
+    Pptr++;             // 将指令指针向后移动一个位置，指向下一个字节
+    *StackPptr = *Pptr; // 将指令指针指向的字节的值压入栈中
+    StackPptr++;        // 将栈指针向后移动一个位置
+}
+
+void END()
+{
+    FlagReg[0] = 0x00; // 设置标志位寄存器的第一个标志位为0，表示程序结束
+}
