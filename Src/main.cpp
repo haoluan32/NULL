@@ -17,12 +17,12 @@ void setup()
   Program[3] = 0x10;  // PUSH 0x0032
   Program[4] = 0x00;  // 高字节
   Program[5] = 0x32;  // 低字节
-  Program[6] = 0x24;  // AND
+  Program[6] = 0x27;  // CMP
   Program[7] = 0x10;  // PUSH 0x00CC
   Program[8] = 0x00;  // 高字节
-  Program[9] = 0xCC;  // 低字节
-  Program[10] = 0x25; // OR
-  Program[11] = 0x26; // NOT
+  Program[9] = 0x32;  // 低字节
+  Program[10] = 0x27; // CMP
+  Program[11] = 0xFF; // END
   Program[12] = 0xFF; // END
   Program[13] = 0x02; // 低字节
   Program[14] = 0x22; // MUL
@@ -50,6 +50,13 @@ void loop()
       Serial.print(i);
       Serial.print("]: ");
       Serial.println(Stack[i], HEX);
+    }
+    for (int i = 0; i < 8; i++)
+    {
+      Serial.print("FlagReg[");
+      Serial.print(i);
+      Serial.print("]: ");
+      Serial.println(FlagReg[i], HEX);
     }
     delay(1000);
   }

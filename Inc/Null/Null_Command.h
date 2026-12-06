@@ -18,6 +18,7 @@
 #define Null_AND 0x24
 #define Null_OR 0x25
 #define Null_NOT 0x26
+#define Null_CMP 0x27
 
 // 终止指令
 #define Null_END 0xFF

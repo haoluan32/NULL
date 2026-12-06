@@ -117,6 +117,14 @@ void NOT()
     StackPptr++;                        // 将栈指针向后移动一个位置
 }
 
+void CMP()
+{
+    uint16_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint16_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    FlagReg[1] = value1 == value2;      // 将两个值进行相等比较
+    FlagReg[2] = value1 > value2;       // 将两个值进行大于比较
+}
+
 void END()
 {
     FlagReg[0] = 0x00; // 设置标志位寄存器的第一个标志位为0，表示程序结束
@@ -189,11 +197,17 @@ void execute()
     case Null_AND:
         AND();
         break;
+
     case Null_OR:
         OR();
         break;
+
     case Null_NOT:
         NOT();
+        break;
+
+    case Null_CMP:
+        CMP();
         break;
     }
     Pptr++;
