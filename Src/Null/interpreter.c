@@ -20,6 +20,78 @@ uint8_t *StackPptr = &Stack[0];       // 指向当前栈的地址
 const uint8_t *ArgEptr = &ArgReg[0]; // 参数寄存器入口点地址
 uint8_t *ArgPptr = &ArgReg[0];       // 指向当前参数寄存器的地址
 
+void PUSH()
+{
+    Pptr++;             // 将指令指针向后移动一个位置，指向下一个字节
+    *StackPptr = *Pptr; // 将指令指针指向的字节的值压入栈中
+    StackPptr++;        // 将栈指针向后移动一个位置
+}
+
+void POP()
+{
+    StackPptr--; // 将栈指针向前移动一个位置
+}
+
+void DUP()
+{
+    uint8_t value = *(StackPptr - 1); // 获取栈顶的值
+    *StackPptr = value;               // 将栈顶的值复制到栈中
+    StackPptr++;                      // 将栈指针向后移动一个位置
+}
+
+void SWAP()
+{
+    uint8_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint8_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    *(StackPptr - 1) = value2;         // 将栈顶的下一个值赋值给栈顶
+    *(StackPptr - 2) = value1;         // 将栈顶的值赋值给栈顶的下一个位置
+}
+
+void ADD()
+{
+    uint8_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint8_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    uint8_t result = value1 + value2;  // 将两个值相加
+    StackPptr -= 2;                    // 将栈指针向前移动两个位置
+    *StackPptr = result;               // 将结果压入栈中
+    StackPptr++;                       // 将栈指针向后移动一个位置
+}
+
+void SUB()
+{
+    uint8_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint8_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    uint8_t result = value1 - value2;  // 将两个值相减
+    StackPptr -= 2;                    // 将栈指针向前移动两个位置
+    *StackPptr = result;               // 将结果压入栈中
+    StackPptr++;                       // 将栈指针向后移动一个位置
+}
+
+void MUL()
+{
+    uint8_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint8_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    uint8_t result = value1 * value2;  // 将两个值相乘
+    StackPptr -= 2;                    // 将栈指针向前移动两个位置
+    *StackPptr = result;               // 将结果压入栈中
+    StackPptr++;                       // 将栈指针向后移动一个位置
+}
+
+void DIV()
+{
+    uint8_t value1 = *(StackPptr - 1);           // 获取栈顶的值
+    uint8_t value2 = *(StackPptr - 2);           // 获取栈顶的下一个值
+    uint8_t result = (uint8_t)(value1 / value2); // 将两个值相除
+    StackPptr -= 2;                              // 将栈指针向前移动两个位置
+    *StackPptr = result;                         // 将结果压入栈中
+    StackPptr++;                                 // 将栈指针向后移动一个位置
+}
+
+void END()
+{
+    FlagReg[0] = 0x00; // 设置标志位寄存器的第一个标志位为0，表示程序结束
+}
+
 void Nullvm_Init()
 {
     for (int i = 0; i < 256; i++)
@@ -67,38 +139,22 @@ void execute()
     case Null_SWAP:
         SWAP();
         break;
+
+    case Null_ADD:
+        ADD();
+        break;
+
+    case Null_SUB:
+        SUB();
+        break;
+
+    case Null_MUL:
+        MUL();
+        break;
+
+    case Null_DIV:
+        DIV();
+        break;
     }
     Pptr++;
-}
-
-void PUSH()
-{
-    Pptr++;             // 将指令指针向后移动一个位置，指向下一个字节
-    *StackPptr = *Pptr; // 将指令指针指向的字节的值压入栈中
-    StackPptr++;        // 将栈指针向后移动一个位置
-}
-
-void POP()
-{
-    StackPptr--; // 将栈指针向前移动一个位置
-}
-
-void DUP()
-{
-    uint8_t value = *(StackPptr - 1); // 获取栈顶的值
-    *StackPptr = value;               // 将栈顶的值复制到栈中
-    StackPptr++;                      // 将栈指针向后移动一个位置
-}
-
-void SWAP()
-{
-    uint8_t value1 = *(StackPptr - 1); // 获取栈顶的值
-    uint8_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
-    *(StackPptr - 1) = value2;         // 将栈顶的下一个值赋值给栈顶
-    *(StackPptr - 2) = value1;         // 将栈顶的值赋值给栈顶的下一个位置
-}
-
-void END()
-{
-    FlagReg[0] = 0x00; // 设置标志位寄存器的第一个标志位为0，表示程序结束
 }

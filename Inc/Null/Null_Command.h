@@ -1,13 +1,21 @@
 #ifndef NULL_COMMAND_H
 #define NULL_COMMAND_H
 
+// 空指令
 #define Null_NULL 0x00
 
+// 栈操作
 #define Null_PUSH 0x10
 #define Null_POP 0x11
 #define Null_DUP 0x12
 #define Null_SWAP 0x13
 
+#define Null_ADD 0x20
+#define Null_SUB 0x21
+#define Null_MUL 0x22
+#define Null_DIV 0x23
+
+// 终止指令
 #define Null_END 0xFF
 
 #endif
