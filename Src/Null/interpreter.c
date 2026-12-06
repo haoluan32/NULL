@@ -8,7 +8,7 @@
 uint8_t Program[256]; // 存放程序的内存空间(只读)
 uint16_t Heap[64];    // 堆内存内存空间
 uint16_t Stack[64];   // 栈内存内存空间
-uint8_t ArgReg[16];   // 参数寄存器内存空间(操作模式与栈内存一致,仅指令名称不同)
+uint16_t ArgReg[16];   // 参数寄存器内存空间(操作模式与栈内存一致,仅指令名称不同)
 uint8_t FlagReg[8];   // 标志位寄存器内存空间(操作模式与堆内存一致,仅指令名称不同,只读)
 
 const uint8_t *Eptr = &Program[0]; // 入口点程序地址
@@ -17,8 +17,8 @@ uint8_t *Pptr = &Program[0];       // 指向指令的地址
 const uint16_t *StackEptr = &Stack[0]; // 栈入口点地址
 uint16_t *StackPptr = &Stack[0];       // 指向当前栈的地址
 
-const uint8_t *ArgEptr = &ArgReg[0]; // 参数寄存器入口点地址
-uint8_t *ArgPptr = &ArgReg[0];       // 指向当前参数寄存器的地址
+const uint16_t *ArgEptr = &ArgReg[0]; // 参数寄存器入口点地址
+uint16_t *ArgPptr = &ArgReg[0];       // 指向当前参数寄存器的地址
 
 void PUSH()
 {
@@ -46,6 +46,20 @@ void SWAP()
     uint16_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
     *(StackPptr - 1) = value2;          // 将栈顶的下一个值赋值给栈顶
     *(StackPptr - 2) = value1;          // 将栈顶的值赋值给栈顶的下一个位置
+}
+
+void APUSH()
+{
+    uint16_t value = *(StackPptr - 1); // 获取栈顶的值
+    *ArgPptr = value;                  // 将栈顶的值复制到参数寄存器中
+    ArgPptr++;                         // 将参数寄存器指针向后移动一个位置
+}
+
+void APULL()
+{
+    ArgPptr--;             // 将参数寄存器指针向前移动一个位置
+    *StackPptr = *ArgPptr; // 将参数寄存器中的值复制到栈中
+    StackPptr++;           // 将栈指针向后移动一个位置
 }
 
 void ADD()
@@ -132,7 +146,14 @@ void CMP()
 void LOAD()
 {
     uint8_t address = *(++Pptr);
-    *(StackPptr - 1) = Heap[address];
+    *StackPptr= Heap[address];
+    StackPptr++;
+}
+
+void FLOAD()
+{
+    uint8_t address = *(++Pptr);
+    *StackPptr= FlagReg[address];
     StackPptr++;
 }
 
@@ -316,6 +337,18 @@ void execute()
 
     case Null_WHERE:
         WHERE();
+        break;
+
+    case Null_FLOAD:
+        FLOAD();
+        break;
+
+    case Null_APUSH:
+        APUSH();
+        break;
+
+    case Null_APULL:
+        APULL();
         break;
     }
     Pptr++;

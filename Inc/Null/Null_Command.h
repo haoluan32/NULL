@@ -9,6 +9,8 @@
 #define Null_POP 0x11
 #define Null_DUP 0x12
 #define Null_SWAP 0x13
+#define Null_APUSH 0x14
+#define Null_APULL 0x15
 
 #define Null_ADD 0x20
 #define Null_SUB 0x21
@@ -22,6 +24,7 @@
 
 #define Null_LOAD 0x30
 #define Null_STORE 0x31
+#define Null_FLOAD 0x32
 
 #define Null_JMP 0x40
 #define Null_JZ 0x41
