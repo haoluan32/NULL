@@ -139,6 +139,35 @@ void STORE()
     StackPptr--;
 }
 
+void JMP()
+{
+    uint8_t hi = *(++Pptr);
+    uint8_t lo = *(++Pptr);
+    Pptr = &Program[(((uint16_t)hi << 8) | lo) - 1]; // -1 是因为在 execute() 中会对 Pptr 进行自增操作
+}
+
+void JZ()
+{
+
+    uint8_t hi = *(++Pptr);
+    uint8_t lo = *(++Pptr);
+    if (FlagReg[1] == 1)
+    {
+        Pptr = &Program[(((uint16_t)hi << 8) | lo) - 1]; // -1 是因为在 execute() 中会对 Pptr 进行自增操作
+    }
+}
+
+void JNZ()
+{
+
+    uint8_t hi = *(++Pptr);
+    uint8_t lo = *(++Pptr);
+    if (FlagReg[1] != 1)
+    {
+        Pptr = &Program[(((uint16_t)hi << 8) | lo) - 1]; // -1 是因为在 execute() 中会对 Pptr 进行自增操作
+    }
+}
+
 void END()
 {
     FlagReg[0] = 0x00; // 设置标志位寄存器的第一个标志位为0，表示程序结束
@@ -230,6 +259,18 @@ void execute()
 
     case Null_LOAD:
         LOAD();
+        break;
+
+    case Null_JMP:
+        JMP();
+        break;
+
+    case Null_JZ:
+        JZ();
+        break;
+
+    case Null_JNZ:
+        JNZ();
         break;
     }
     Pptr++;

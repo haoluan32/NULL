@@ -23,6 +23,10 @@
 #define Null_LOAD 0x30
 #define Null_STORE 0x31
 
+#define Null_JMP 0x40
+#define Null_JZ 0x41
+#define Null_JNZ 0x42
+
 // 终止指令
 #define Null_END 0xFF
 
