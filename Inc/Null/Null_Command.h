@@ -26,6 +26,10 @@
 #define Null_JMP 0x40
 #define Null_JZ 0x41
 #define Null_JNZ 0x42
+#define Null_WHERE 0x43
+#define Null_JMPS 0x44
+#define Null_JZS 0x45
+#define Null_JNZS 0x46
 
 // 终止指令
 #define Null_END 0xFF

@@ -148,7 +148,6 @@ void JMP()
 
 void JZ()
 {
-
     uint8_t hi = *(++Pptr);
     uint8_t lo = *(++Pptr);
     if (FlagReg[1] == 1)
@@ -159,12 +158,38 @@ void JZ()
 
 void JNZ()
 {
-
     uint8_t hi = *(++Pptr);
     uint8_t lo = *(++Pptr);
     if (FlagReg[1] != 1)
     {
         Pptr = &Program[(((uint16_t)hi << 8) | lo) - 1]; // -1 是因为在 execute() 中会对 Pptr 进行自增操作
+    }
+}
+
+void WHERE()
+{
+    *StackPptr = (uint16_t)(Pptr - Eptr); // 将当前指令地址压入栈中
+    StackPptr++;                          // 将栈指针向后移动一个位置
+}
+
+void JMPS()
+{
+    Pptr = &Program[(*(StackPptr - 1)) - 1]; // -1 是因为在 execute() 中会对 Pptr 进行自增操作
+}
+
+void JZS()
+{
+    if (FlagReg[1] == 1)
+    {
+        Pptr = &Program[(*(StackPptr - 1)) - 1]; // -1 是因为在 execute() 中会对 Pptr 进行自增操作
+    }
+}
+
+void JNZS()
+{
+    if (FlagReg[1] != 1)
+    {
+        Pptr = &Program[(*(StackPptr - 1)) - 1]; // -1 是因为在 execute() 中会对 Pptr 进行自增操作
     }
 }
 
@@ -271,6 +296,22 @@ void execute()
 
     case Null_JNZ:
         JNZ();
+        break;
+
+    case Null_JMPS:
+        JMPS();
+        break;
+
+    case Null_JZS:
+        JZS();
+        break;
+
+    case Null_JNZS:
+        JNZS();
+        break;
+
+    case Null_WHERE:
+        WHERE();
         break;
     }
     Pptr++;
