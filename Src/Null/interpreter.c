@@ -6,25 +6,26 @@
 #include "Null/Null_Command.h"
 
 uint8_t Program[256]; // 存放程序的内存空间(只读)
-uint8_t Heap[64];     // 堆内存内存空间
-uint8_t Stack[64];    // 栈内存内存空间
+uint16_t Heap[64];    // 堆内存内存空间
+uint16_t Stack[64];   // 栈内存内存空间
 uint8_t ArgReg[16];   // 参数寄存器内存空间(操作模式与栈内存一致,仅指令名称不同)
 uint8_t FlagReg[8];   // 标志位寄存器内存空间(操作模式与堆内存一致,仅指令名称不同,只读)
 
 const uint8_t *Eptr = &Program[0]; // 入口点程序地址
 uint8_t *Pptr = &Program[0];       // 指向指令的地址
 
-const uint8_t *StackEptr = &Stack[0]; // 栈入口点地址
-uint8_t *StackPptr = &Stack[0];       // 指向当前栈的地址
+const uint16_t *StackEptr = &Stack[0]; // 栈入口点地址
+uint16_t *StackPptr = &Stack[0];       // 指向当前栈的地址
 
 const uint8_t *ArgEptr = &ArgReg[0]; // 参数寄存器入口点地址
 uint8_t *ArgPptr = &ArgReg[0];       // 指向当前参数寄存器的地址
 
 void PUSH()
 {
-    Pptr++;             // 将指令指针向后移动一个位置，指向下一个字节
-    *StackPptr = *Pptr; // 将指令指针指向的字节的值压入栈中
-    StackPptr++;        // 将栈指针向后移动一个位置
+    uint8_t hi = *(++Pptr);
+    uint8_t lo = *(++Pptr);
+    *StackPptr = ((uint16_t)hi << 8) | lo;
+    StackPptr++;
 }
 
 void POP()
@@ -34,57 +35,86 @@ void POP()
 
 void DUP()
 {
-    uint8_t value = *(StackPptr - 1); // 获取栈顶的值
-    *StackPptr = value;               // 将栈顶的值复制到栈中
-    StackPptr++;                      // 将栈指针向后移动一个位置
+    uint16_t value = *(StackPptr - 1); // 获取栈顶的值
+    *StackPptr = value;                // 将栈顶的值复制到栈中
+    StackPptr++;                       // 将栈指针向后移动一个位置
 }
 
 void SWAP()
 {
-    uint8_t value1 = *(StackPptr - 1); // 获取栈顶的值
-    uint8_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
-    *(StackPptr - 1) = value2;         // 将栈顶的下一个值赋值给栈顶
-    *(StackPptr - 2) = value1;         // 将栈顶的值赋值给栈顶的下一个位置
+    uint16_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint16_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    *(StackPptr - 1) = value2;          // 将栈顶的下一个值赋值给栈顶
+    *(StackPptr - 2) = value1;          // 将栈顶的值赋值给栈顶的下一个位置
 }
 
 void ADD()
 {
-    uint8_t value1 = *(StackPptr - 1); // 获取栈顶的值
-    uint8_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
-    uint8_t result = value1 + value2;  // 将两个值相加
-    StackPptr -= 2;                    // 将栈指针向前移动两个位置
-    *StackPptr = result;               // 将结果压入栈中
-    StackPptr++;                       // 将栈指针向后移动一个位置
+    uint16_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint16_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    uint16_t result = value1 + value2;  // 将两个值相加
+    StackPptr -= 2;                     // 将栈指针向前移动两个位置
+    *StackPptr = result;                // 将结果压入栈中
+    StackPptr++;                        // 将栈指针向后移动一个位置
 }
 
 void SUB()
 {
-    uint8_t value1 = *(StackPptr - 1); // 获取栈顶的值
-    uint8_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
-    uint8_t result = value1 - value2;  // 将两个值相减
-    StackPptr -= 2;                    // 将栈指针向前移动两个位置
-    *StackPptr = result;               // 将结果压入栈中
-    StackPptr++;                       // 将栈指针向后移动一个位置
+    uint16_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint16_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    uint16_t result = value1 - value2;  // 将两个值相减
+    StackPptr -= 2;                     // 将栈指针向前移动两个位置
+    *StackPptr = result;                // 将结果压入栈中
+    StackPptr++;                        // 将栈指针向后移动一个位置
 }
 
 void MUL()
 {
-    uint8_t value1 = *(StackPptr - 1); // 获取栈顶的值
-    uint8_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
-    uint8_t result = value1 * value2;  // 将两个值相乘
-    StackPptr -= 2;                    // 将栈指针向前移动两个位置
-    *StackPptr = result;               // 将结果压入栈中
-    StackPptr++;                       // 将栈指针向后移动一个位置
+    uint16_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint16_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    uint16_t result = value1 * value2;  // 将两个值相乘
+    StackPptr -= 2;                     // 将栈指针向前移动两个位置
+    *StackPptr = result;                // 将结果压入栈中
+    StackPptr++;                        // 将栈指针向后移动一个位置
 }
 
 void DIV()
 {
-    uint8_t value1 = *(StackPptr - 1);           // 获取栈顶的值
-    uint8_t value2 = *(StackPptr - 2);           // 获取栈顶的下一个值
-    uint8_t result = (uint8_t)(value1 / value2); // 将两个值相除
-    StackPptr -= 2;                              // 将栈指针向前移动两个位置
-    *StackPptr = result;                         // 将结果压入栈中
-    StackPptr++;                                 // 将栈指针向后移动一个位置
+    uint16_t value1 = *(StackPptr - 1);            // 获取栈顶的值
+    uint16_t value2 = *(StackPptr - 2);            // 获取栈顶的下一个值
+    uint16_t result = (uint16_t)(value1 / value2); // 将两个值相除
+    StackPptr -= 2;                                // 将栈指针向前移动两个位置
+    *StackPptr = result;                           // 将结果压入栈中
+    StackPptr++;                                   // 将栈指针向后移动一个位置
+}
+
+void AND()
+{
+    uint16_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint16_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    uint16_t result = value1 & value2;  // 将两个值进行按位与操作
+    StackPptr -= 2;                     // 将栈指针向前移动两个位置
+    *StackPptr = result;                // 将结果压入栈中
+    StackPptr++;                        // 将栈指针向后移动一个位置
+}
+
+void OR()
+{
+    uint16_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint16_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    uint16_t result = value1 | value2;  // 将两个值进行按位或操作
+    StackPptr -= 2;                     // 将栈指针向前移动两个位置
+    *StackPptr = result;                // 将结果压入栈中
+    StackPptr++;                        // 将栈指针向后移动一个位置
+}
+
+void NOT()
+{
+    uint16_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint16_t result = ~value1;          // 对值进行按位取反操作
+    StackPptr -= 1;                     // 将栈指针向前移动一个位置
+    *StackPptr = result;                // 将结果压入栈中
+    StackPptr++;                        // 将栈指针向后移动一个位置
 }
 
 void END()
@@ -154,6 +184,16 @@ void execute()
 
     case Null_DIV:
         DIV();
+        break;
+
+    case Null_AND:
+        AND();
+        break;
+    case Null_OR:
+        OR();
+        break;
+    case Null_NOT:
+        NOT();
         break;
     }
     Pptr++;

@@ -10,8 +10,8 @@ extern "C"
 #endif
 
     extern uint8_t Program[256];
-    extern uint8_t Heap[64];
-    extern uint8_t Stack[64];
+    extern uint16_t Heap[64];
+    extern uint16_t Stack[64];
     extern uint8_t ArgReg[16];
     extern uint8_t FlagReg[8];
 

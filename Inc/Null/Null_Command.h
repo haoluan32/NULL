@@ -15,6 +15,10 @@
 #define Null_MUL 0x22
 #define Null_DIV 0x23
 
+#define Null_AND 0x24
+#define Null_OR 0x25
+#define Null_NOT 0x26
+
 // 终止指令
 #define Null_END 0xFF
 

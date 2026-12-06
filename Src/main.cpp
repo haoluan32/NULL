@@ -1,8 +1,8 @@
 #include <Arduino.h>
 #include "Null/interpreter.h"
 
-extern uint8_t *StackPptr; // 指向当前栈的地址
-extern uint8_t *Pptr;      // 指向指令的地址
+extern uint16_t *StackPptr; // 指向当前栈的地址
+extern uint8_t *Pptr;       // 指向指令的地址
 
 void setup()
 {
@@ -11,21 +11,26 @@ void setup()
 
   FlagReg[0] = 0x01; // 设置标志位寄存器的第一个标志位为1，表示程序开始
 
-  Program[0] = 0x10; // PUSH command
-  Program[1] = 0x10;
-  Program[2] = 0x10; // PUSH command
-  Program[3] = 0x32;
-  Program[4] = 0x20;
-  Program[5] = 0x10; // PUSH command
-  Program[6] = 0x44;
-  Program[7] = 0x21;
-  Program[8] = 0x10; // PUSH command
-  Program[9] = 0x02;
-  Program[10] = 0x22;
-  Program[11] = 0x10; // PUSH command
-  Program[12] = 0x40;
-  Program[13] = 0x23;
-  Program[14] = 0xFF;
+  Program[0] = 0x10;  // PUSH 0x0010
+  Program[1] = 0x00;  // 高字节
+  Program[2] = 0x10;  // 低字节
+  Program[3] = 0x10;  // PUSH 0x0032
+  Program[4] = 0x00;  // 高字节
+  Program[5] = 0x32;  // 低字节
+  Program[6] = 0x24;  // AND
+  Program[7] = 0x10;  // PUSH 0x00CC
+  Program[8] = 0x00;  // 高字节
+  Program[9] = 0xCC;  // 低字节
+  Program[10] = 0x25; // OR
+  Program[11] = 0x26; // NOT
+  Program[12] = 0xFF; // END
+  Program[13] = 0x02; // 低字节
+  Program[14] = 0x22; // MUL
+  Program[15] = 0x10; // PUSH 0x0040
+  Program[16] = 0x00; // 高字节
+  Program[17] = 0x40; // 低字节
+  Program[18] = 0x23; // DIV
+  Program[19] = 0xFF; // END
 }
 
 void loop()
@@ -36,9 +41,9 @@ void loop()
     Serial.print(micros());
     Serial.println(":");
     Serial.print(F("Program Address : "));
-    Serial.println((uint16_t)(Pptr - (&Program[0])), HEX);
+    Serial.println((uint16_t)(Pptr - (&Program[0])));
     Serial.print(F("Stack Address : "));
-    Serial.println((uint16_t)(StackPptr - (&Stack[0])), HEX);
+    Serial.println((uint16_t)(StackPptr - (&Stack[0])));
     for (int i = 0; i < 12; i++)
     {
       Serial.print("Stack[");
