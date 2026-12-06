@@ -55,6 +55,18 @@ void execute()
     case Null_END:
         END();
         break;
+
+    case Null_POP:
+        POP();
+        break;
+
+    case Null_DUP:
+        DUP();
+        break;
+
+    case Null_SWAP:
+        SWAP();
+        break;
     }
     Pptr++;
 }
@@ -64,6 +76,26 @@ void PUSH()
     Pptr++;             // 将指令指针向后移动一个位置，指向下一个字节
     *StackPptr = *Pptr; // 将指令指针指向的字节的值压入栈中
     StackPptr++;        // 将栈指针向后移动一个位置
+}
+
+void POP()
+{
+    StackPptr--; // 将栈指针向前移动一个位置
+}
+
+void DUP()
+{
+    uint8_t value = *(StackPptr - 1); // 获取栈顶的值
+    *StackPptr = value;               // 将栈顶的值复制到栈中
+    StackPptr++;                      // 将栈指针向后移动一个位置
+}
+
+void SWAP()
+{
+    uint8_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint8_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    *(StackPptr - 1) = value2;         // 将栈顶的下一个值赋值给栈顶
+    *(StackPptr - 2) = value1;         // 将栈顶的值赋值给栈顶的下一个位置
 }
 
 void END()
