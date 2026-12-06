@@ -20,6 +20,9 @@
 #define Null_NOT 0x26
 #define Null_CMP 0x27
 
+#define Null_LOAD 0x30
+#define Null_STORE 0x31
+
 // 终止指令
 #define Null_END 0xFF
 

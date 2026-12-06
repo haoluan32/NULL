@@ -17,15 +17,15 @@ void setup()
   Program[3] = 0x10;  // PUSH 0x0032
   Program[4] = 0x00;  // 高字节
   Program[5] = 0x32;  // 低字节
-  Program[6] = 0x27;  // CMP
-  Program[7] = 0x10;  // PUSH 0x00CC
-  Program[8] = 0x00;  // 高字节
-  Program[9] = 0x32;  // 低字节
-  Program[10] = 0x27; // CMP
-  Program[11] = 0xFF; // END
-  Program[12] = 0xFF; // END
-  Program[13] = 0x02; // 低字节
-  Program[14] = 0x22; // MUL
+  Program[6] = 0x31;  // STORE
+  Program[7] = 0x01;  // Address 0x01
+  Program[8] = 0x11;  // POP
+  Program[9] = 0x10;  // PUSH 0x0032
+  Program[10] = 0x00; // hi
+  Program[11] = 0x80; // lo
+  Program[12] = 0x30; // LOAD
+  Program[13] = 0x01; // address
+  Program[14] = 0xFF; // END
   Program[15] = 0x10; // PUSH 0x0040
   Program[16] = 0x00; // 高字节
   Program[17] = 0x40; // 低字节
@@ -53,10 +53,10 @@ void loop()
     }
     for (int i = 0; i < 8; i++)
     {
-      Serial.print("FlagReg[");
+      Serial.print("HEAP[");
       Serial.print(i);
       Serial.print("]: ");
-      Serial.println(FlagReg[i], HEX);
+      Serial.println(Heap[i], HEX);
     }
     delay(1000);
   }

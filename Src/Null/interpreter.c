@@ -125,6 +125,20 @@ void CMP()
     FlagReg[2] = value1 > value2;       // 将两个值进行大于比较
 }
 
+void LOAD()
+{
+    uint8_t address = *(++Pptr);
+    *(StackPptr - 1) = Heap[address];
+    StackPptr++;
+}
+
+void STORE()
+{
+    uint8_t address = *(++Pptr);
+    Heap[address] = *(StackPptr - 1);
+    StackPptr--;
+}
+
 void END()
 {
     FlagReg[0] = 0x00; // 设置标志位寄存器的第一个标志位为0，表示程序结束
@@ -208,6 +222,14 @@ void execute()
 
     case Null_CMP:
         CMP();
+        break;
+
+    case Null_STORE:
+        STORE();
+        break;
+
+    case Null_LOAD:
+        LOAD();
         break;
     }
     Pptr++;
