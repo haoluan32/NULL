@@ -80,12 +80,16 @@ void MUL()
 
 void DIV()
 {
-    uint16_t value1 = *(StackPptr - 1);            // 获取栈顶的值
-    uint16_t value2 = *(StackPptr - 2);            // 获取栈顶的下一个值
-    uint16_t result = (uint16_t)(value1 / value2); // 将两个值相除
-    StackPptr -= 2;                                // 将栈指针向前移动两个位置
-    *StackPptr = result;                           // 将结果压入栈中
-    StackPptr++;                                   // 将栈指针向后移动一个位置
+    uint16_t value1 = *(StackPptr - 1); // 获取栈顶的值
+    uint16_t value2 = *(StackPptr - 2); // 获取栈顶的下一个值
+    uint16_t result = 0;
+    if (value2 != 0)
+    {
+        result = (uint16_t)(value1 / value2); // 将两个值相除
+    }
+    StackPptr -= 2;      // 将栈指针向前移动两个位置
+    *StackPptr = result; // 将结果压入栈中
+    StackPptr++;         // 将栈指针向后移动一个位置
 }
 
 void AND()
